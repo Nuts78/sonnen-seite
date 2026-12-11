@@ -36,6 +36,9 @@ EXTRA_DEFAULTS = {
     "pv_today_entity": "sensor.deye_sunsynk_sol_ark_3_phase_x_2_pv_energy",
     # Helios-Prognose: Präfixe der Strings, kommagetrennt
     "helios_strings": "string_1_west_oben,string_2_ost_oben,string_3_west_unten,string_4_ost_unten",
+    # Tageszähler (utility_meter, täglich) für den Stromverbrauch von P8;
+    # das Attribut last_period liefert den gestrigen Wert
+    "usage_entity": "sensor.p8_verbrauch_heute",
 }
 EXTRA = {k: (OPTIONS.get(k) or v) for k, v in EXTRA_DEFAULTS.items()}
 HELIOS = [x.strip() for x in EXTRA["helios_strings"].split(",") if x.strip()]
@@ -189,6 +192,14 @@ def get_extra():
         "day2": helios_sum("energy_day_2"),
         "source": "Helios",
     }
+    try:
+        u = _ha(f"/states/{EXTRA['usage_entity']}")
+        out["usage"] = {
+            "today": _num(u.get("state")),
+            "yesterday": _num((u.get("attributes") or {}).get("last_period")),
+        }
+    except Exception as e:  # noqa: BLE001
+        print(f"Stromverbrauch nicht lesbar: {e}", flush=True)
     _extra["data"], _extra["t"] = out, now
     return out
 

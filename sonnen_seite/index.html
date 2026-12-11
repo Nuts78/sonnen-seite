@@ -33,6 +33,7 @@
   .pv span { display: block; font-size: .8em; color: #776; }
   .pv b { font-size: 1.2em; color: #b86e00; white-space: nowrap; }
   .src { text-align: right; color: #aab; font-size: .75em; margin-top: 6px; }
+  .pv.use div { background: #eaf3ff; } .pv.use span { color: #567; } .pv.use b { color: #2b6cb0; }
   .pvmsg { text-align: center; margin-top: 10px; font-weight: 600; color: #b86e00; }
   @media (max-width: 380px) { .days { grid-template-columns: repeat(3, 1fr); } }
   .cam { display: block; margin: 14px auto 0; max-width: 560px; text-decoration: none; text-align: center;
@@ -57,6 +58,13 @@
     </div>
     <div class="pvmsg" id="pvMsg"></div>
     <div class="src" id="pvSrc"></div>
+  </div>
+  <div class="box" id="usebox" hidden>
+    <h3>⚡ Stromverbrauch Punzau 8</h3>
+    <div class="pv use">
+      <div><span>Heute bisher</span><b id="useToday">–</b></div>
+      <div><span>Gestern</span><b id="useYest">–</b></div>
+    </div>
   </div>
   <div class="box" id="wxbox" hidden>
     <h3>🌤️ Wetter in Punzau</h3>
@@ -107,6 +115,11 @@
       }
       document.getElementById("pvMsg").textContent = m;
       document.getElementById("pvSrc").textContent = p.source ? "Prognose: " + p.source : "";
+    }
+    if (d.usage) {
+      document.getElementById("usebox").hidden = false;
+      document.getElementById("useToday").textContent = kwh(d.usage.today);
+      document.getElementById("useYest").textContent = kwh(d.usage.yesterday);
     }
     const w = d.weather;
     if (w) {
