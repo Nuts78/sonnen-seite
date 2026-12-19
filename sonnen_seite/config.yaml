@@ -1,5 +1,5 @@
 name: Sonnen-Seite
-version: "1.8.0"
+version: "1.9.0"
 slug: sonnen_seite
 description: Eine einzige, öffentliche Seite mit der Sonnen-Laune – nur lesend, ohne Zugriff auf Home Assistant.
 url: https://github.com/Nuts78/sonnen-seite
@@ -42,6 +42,7 @@ schema:
   helios_strings: str?
   usage_entity: str?
   grid_usage_entity: str?
+  price_entity: str?
   sun_entity: str?
   impressum_name: str?
   impressum_ort: str?

@@ -35,6 +35,7 @@
   .src { text-align: right; color: #aab; font-size: .75em; margin-top: 6px; }
   .pv.use div { background: #eaf3ff; } .pv.use span { color: #567; } .pv.use b { color: #2b6cb0; }
   .pv.use div.sun { background: #fff8e1; } .pv.use div.sun span { color: #776; } .pv.use div.sun b { color: #b86e00; }
+  .pv.use div.save { background: #e8f7ec; } .pv.use div.save span { color: #576; } .pv.use div.save b { color: #2f855a; }
   .pv.use small { font-size: .7em; font-weight: 400; color: #998; }
   .pvmsg { text-align: center; margin-top: 10px; font-weight: 600; color: #b86e00; }
   @media (max-width: 380px) { .days { grid-template-columns: repeat(3, 1fr); } }
@@ -68,7 +69,10 @@
       <div><span>Gestern</span><b id="useYest">–</b></div>
       <div class="sun"><span>☀️ davon Sonnenstrom heute</span><b id="usePvToday">–</b></div>
       <div class="sun"><span>☀️ davon Sonnenstrom gestern</span><b id="usePvYest">–</b></div>
+      <div class="save"><span>💶 gespart heute</span><b id="saveToday">–</b></div>
+      <div class="save"><span>💶 gespart gestern</span><b id="saveYest">–</b></div>
     </div>
+    <div class="src" id="priceSrc"></div>
   </div>
   <div class="box" id="wxbox" hidden>
     <h3>🌤️ Wetter in Punzau</h3>
@@ -128,6 +132,11 @@
       const setPv = (id, pv, tot) => { const el = document.getElementById(id); el.textContent = kwh(pv); el.insertAdjacentHTML("beforeend", share(pv, tot)); };
       setPv("usePvToday", d.usage.pv_today, d.usage.today);
       setPv("usePvYest", d.usage.pv_yesterday, d.usage.yesterday);
+      const eur = (v) => v == null ? "–" : v.toLocaleString("de-AT", { style: "currency", currency: "EUR" });
+      document.getElementById("saveToday").textContent = eur(d.usage.saved_today);
+      document.getElementById("saveYest").textContent = eur(d.usage.saved_yesterday);
+      document.getElementById("priceSrc").textContent = d.usage.price != null
+        ? "Strompreis Kelag: " + (d.usage.price * 100).toLocaleString("de-AT", { maximumFractionDigits: 2 }) + " Cent/kWh" : "";
     }
     const w = d.weather;
     if (w) {

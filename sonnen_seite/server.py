@@ -42,6 +42,8 @@ EXTRA_DEFAULTS = {
     # Tageszähler (utility_meter, täglich) für den Netzbezug von P8 (Zähler Alfred_EnergieAG);
     # Sonnenstrom = Verbrauch - Netzbezug
     "grid_usage_entity": "sensor.p8_netz_heute",
+    # Strompreis (EUR/kWh) für die Ersparnis durch Sonnenstrom
+    "price_entity": "sensor.kelag_strompreis_eur",
 }
 EXTRA = {k: (OPTIONS.get(k) or v) for k, v in EXTRA_DEFAULTS.items()}
 HELIOS = [x.strip() for x in EXTRA["helios_strings"].split(",") if x.strip()]
@@ -213,6 +215,15 @@ def get_extra():
 
             out["usage"]["pv_today"] = solar(out["usage"]["today"], grid_today)
             out["usage"]["pv_yesterday"] = solar(out["usage"]["yesterday"], grid_yest)
+            try:
+                price = float(fetch_state(EXTRA["price_entity"]))
+            except (TypeError, ValueError):
+                price = None
+            if price is not None:
+                out["usage"]["price"] = round(price, 4)
+                for k in ("today", "yesterday"):
+                    pv = out["usage"].get(f"pv_{k}")
+                    out["usage"][f"saved_{k}"] = None if pv is None else round(pv * price, 2)
         except Exception as e:  # noqa: BLE001
             print(f"Netzbezug P8 nicht lesbar: {e}", flush=True)
     except Exception as e:  # noqa: BLE001
