@@ -34,6 +34,8 @@
   .pv b { font-size: 1.2em; color: #b86e00; white-space: nowrap; }
   .src { text-align: right; color: #aab; font-size: .75em; margin-top: 6px; }
   .pv.use div { background: #eaf3ff; } .pv.use span { color: #567; } .pv.use b { color: #2b6cb0; }
+  .pv.use div.sun { background: #fff8e1; } .pv.use div.sun span { color: #776; } .pv.use div.sun b { color: #b86e00; }
+  .pv.use small { font-size: .7em; font-weight: 400; color: #998; }
   .pvmsg { text-align: center; margin-top: 10px; font-weight: 600; color: #b86e00; }
   @media (max-width: 380px) { .days { grid-template-columns: repeat(3, 1fr); } }
   .cam { display: block; margin: 14px auto 0; max-width: 560px; text-decoration: none; text-align: center;
@@ -64,6 +66,8 @@
     <div class="pv use">
       <div><span>Heute bisher</span><b id="useToday">–</b></div>
       <div><span>Gestern</span><b id="useYest">–</b></div>
+      <div class="sun"><span>☀️ davon Sonnenstrom heute</span><b id="usePvToday">–</b></div>
+      <div class="sun"><span>☀️ davon Sonnenstrom gestern</span><b id="usePvYest">–</b></div>
     </div>
   </div>
   <div class="box" id="wxbox" hidden>
@@ -120,6 +124,10 @@
       document.getElementById("usebox").hidden = false;
       document.getElementById("useToday").textContent = kwh(d.usage.today);
       document.getElementById("useYest").textContent = kwh(d.usage.yesterday);
+      const share = (pv, tot) => (pv == null || !tot) ? "" : ` <small>(${Math.round(pv / tot * 100)} %)</small>`;
+      const setPv = (id, pv, tot) => { const el = document.getElementById(id); el.textContent = kwh(pv); el.insertAdjacentHTML("beforeend", share(pv, tot)); };
+      setPv("usePvToday", d.usage.pv_today, d.usage.today);
+      setPv("usePvYest", d.usage.pv_yesterday, d.usage.yesterday);
     }
     const w = d.weather;
     if (w) {

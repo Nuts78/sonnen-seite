@@ -39,6 +39,9 @@ EXTRA_DEFAULTS = {
     # Tageszähler (utility_meter, täglich) für den Stromverbrauch von P8;
     # das Attribut last_period liefert den gestrigen Wert
     "usage_entity": "sensor.p8_verbrauch_heute",
+    # Tageszähler (utility_meter, täglich) für den Netzbezug von P8 (Zähler Alfred_EnergieAG);
+    # Sonnenstrom = Verbrauch - Netzbezug
+    "grid_usage_entity": "sensor.p8_netz_heute",
 }
 EXTRA = {k: (OPTIONS.get(k) or v) for k, v in EXTRA_DEFAULTS.items()}
 HELIOS = [x.strip() for x in EXTRA["helios_strings"].split(",") if x.strip()]
@@ -198,6 +201,20 @@ def get_extra():
             "today": _num(u.get("state")),
             "yesterday": _num((u.get("attributes") or {}).get("last_period")),
         }
+        try:
+            g = _ha(f"/states/{EXTRA['grid_usage_entity']}")
+            grid_today = _num(g.get("state"))
+            grid_yest = _num((g.get("attributes") or {}).get("last_period"))
+
+            def solar(total, grid):
+                if total is None or grid is None:
+                    return None
+                return round(max(0.0, total - grid), 1)
+
+            out["usage"]["pv_today"] = solar(out["usage"]["today"], grid_today)
+            out["usage"]["pv_yesterday"] = solar(out["usage"]["yesterday"], grid_yest)
+        except Exception as e:  # noqa: BLE001
+            print(f"Netzbezug P8 nicht lesbar: {e}", flush=True)
     except Exception as e:  # noqa: BLE001
         print(f"Stromverbrauch nicht lesbar: {e}", flush=True)
     _extra["data"], _extra["t"] = out, now
